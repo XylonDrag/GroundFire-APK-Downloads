@@ -1,0 +1,22 @@
+name: Upload APK from Drive
+on:
+  workflow_dispatch:
+    inputs:
+      version: {required: true, type: string}
+      drive_id: {required: true, type: string}
+      size: {required: true, type: string}
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from Google Drive
+        run: |
+          curl -L --fail -o "Ground_Fire_V${{ inputs.version }}.apk" "https://drive.usercontent.google.com/download?id=${{ inputs.drive_id }}&export=download&confirm=t"
+          ls -lh *.apk
+          test "$(stat -c%s Ground_Fire_V${{ inputs.version }}.apk)" = "${{ inputs.size }}"
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v${{ inputs.version }}" "Ground_Fire_V${{ inputs.version }}.apk" --repo "$GITHUB_REPOSITORY" --clobber
